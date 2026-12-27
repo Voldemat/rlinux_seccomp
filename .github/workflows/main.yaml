@@ -48,7 +48,6 @@ jobs:
   bin:
     needs:
     - check-changes
-    - lib
     runs-on: ubuntu-latest
     if: ${{ needs.check-changes.outputs.bin == 'true' || github.ref_type == 'tag' }}
     steps:
