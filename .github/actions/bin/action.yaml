@@ -45,7 +45,7 @@ runs:
     with:
       file: shared/dockerfiles/Dockerfile
       push: true
-      target: target-linux-x86_64
+      target: linux-x86_64-scratch
       tags: vladimirdev635/seccompiler-linux-x86_64:${{ inputs.ref_name }}
       cache-from: type=registry,ref=vladimirdev635/seccompiler-linux-x86_64:buildcache
       cache-to: type=registry,ref=vladimirdev635/seccompiler-linux-x86_64:buildcache,mode=max
@@ -58,7 +58,7 @@ runs:
     with:
       file: shared/dockerfiles/Dockerfile
       push: true
-      target: target-linux-arm64
+      target: linux-arm64-scratch
       tags: vladimirdev635/seccompiler-linux-arm64:${{ inputs.ref_name }}
       cache-from: type=registry,ref=vladimirdev635/seccompiler-linux-arm64:buildcache
       cache-to: type=registry,ref=vladimirdev635/seccompiler-linux-arm64:buildcache,mode=max
