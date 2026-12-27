@@ -1,5 +1,5 @@
 FROM rust:alpine3.23 AS builder
-WORKDIR /usr/local/app/rust/bin/
+WORKDIR /usr/local/app/bin/
 RUN rustup target add \
     aarch64-unknown-linux-musl x86_64-unknown-linux-musl && \
     apk --no-cache add clang lld musl-dev && rm -rf /var/cache/apk/* && \
@@ -18,14 +18,14 @@ RUN rustup target add \
         ln -sf /usr/bin/cc /usr/local/bin/linker-aarch64; \
     fi && \
     mkdir .cargo && \
-    cat > /usr/local/app/rust/bin/.cargo/config.toml << 'EOF'
+    cat > /usr/local/app/bin/.cargo/config.toml << 'EOF'
 [target.x86_64-unknown-linux-musl]
 linker = "/usr/local/bin/linker-x86_64"
 
 [target.aarch64-unknown-linux-musl]
 linker = "/usr/local/bin/linker-aarch64"
 EOF
-COPY lib/ /usr/local/app/rust/lib/
+COPY lib/ /usr/local/app/lib/
 COPY bin/ ./
 ARG CLI_VERSION
 RUN cargo build --release \
