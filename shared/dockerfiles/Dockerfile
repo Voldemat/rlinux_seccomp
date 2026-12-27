@@ -32,8 +32,8 @@ RUN cargo build --release \
         --target=aarch64-unknown-linux-musl \
         --target=x86_64-unknown-linux-musl && \
     mkdir targets && \
-    mv target/x86_64-unknown-linux-musl/release/bin ./targets/linux-x86_64 && \
-    mv target/aarch64-unknown-linux-musl/release/bin ./targets/linux-arm64
+    mv target/x86_64-unknown-linux-musl/release/seccompiler ./targets/linux-x86_64 && \
+    mv target/aarch64-unknown-linux-musl/release/seccompiler ./targets/linux-arm64
 
 FROM scratch AS targets
 COPY --from=builder /usr/local/app/bin/targets /targets
