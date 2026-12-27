@@ -26,6 +26,8 @@ jobs:
           - 'bin/**'
           - '.github/actions/bin/action.yaml'
           - '.github/workflows/main.yaml'
+          - shared/dockerfiles/Dockerfile
+          - shared/dockerfiles/Dockerfile.dockerignore
 
   lib:
     needs: check-changes
