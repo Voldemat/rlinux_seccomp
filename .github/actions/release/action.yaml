@@ -24,8 +24,6 @@ runs:
       docker cp $container_id:/targets ./targets
       docker rm $container_id
 
-      tar -czvf seccompiler-darwin-x86_64.tar.gz -C ./targets darwin-x86_64
-      tar -czvf seccompiler-darwin-arm64.tar.gz -C ./targets darwin-arm64
       tar -czvf seccompiler-linux-arm64.tar.gz -C ./targets linux-arm64
       tar -czvf seccompiler-linux-x86_64.tar.gz -C ./targets linux-x86_64
   - uses: "marvinpinto/action-automatic-releases@latest"
@@ -36,5 +34,3 @@ runs:
       files: |
         seccompiler-linux-x86_64.tar.gz
         seccompiler-linux-arm64.tar.gz
-        seccompiler-darwin-x86_64.tar.gz
-        seccompiler-darwin-arm64.tar.gz

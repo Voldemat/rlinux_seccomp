@@ -1,8 +1,6 @@
-FROM crazymax/osxcross:15.5-alpine AS osxcross
 FROM rust:alpine3.23 AS builder
 WORKDIR /usr/local/app/rust/bin/
 RUN rustup target add \
-    x86_64-apple-darwin aarch64-apple-darwin \
     aarch64-unknown-linux-musl x86_64-unknown-linux-musl && \
     apk --no-cache add clang lld musl-dev && rm -rf /var/cache/apk/* && \
     arch="$(apk --print-arch)" && \
@@ -21,14 +19,6 @@ RUN rustup target add \
     fi && \
     mkdir .cargo && \
     cat > /usr/local/app/rust/bin/.cargo/config.toml << 'EOF'
-[target.x86_64-apple-darwin]
-linker = "x86_64-apple-darwin24.5-clang"
-rustflags = ["-C", "link-arg=-mmacosx-version-min=15.0", "-C", "link-arg=-L/osxcross/lib"]
-
-[target.aarch64-apple-darwin]
-linker = "aarch64-apple-darwin24.5-clang"
-rustflags = ["-C", "link-arg=-mmacosx-version-min=15.0", "-C", "link-arg=-L/osxcross/lib"]
-
 [target.x86_64-unknown-linux-musl]
 linker = "/usr/local/bin/linker-x86_64"
 
@@ -38,29 +28,15 @@ EOF
 COPY lib/ /usr/local/app/rust/lib/
 COPY bin/ ./
 ARG CLI_VERSION
-RUN --mount=type=bind,from=osxcross,source=/osxcross,target=/osxcross \
-    LD_LIBRARY_PATH="/osxcross/lib:$LD_LIBRARY_PATH" PATH="/osxcross/bin/:$PATH" \
-    cargo build --release \
-        --target=aarch64-apple-darwin \
-        --target=x86_64-apple-darwin \
+RUN cargo build --release \
         --target=aarch64-unknown-linux-musl \
         --target=x86_64-unknown-linux-musl && \
     mkdir targets && \
-    mv target/x86_64-apple-darwin/release/bin ./targets/darwin-x86_64 && \
-    mv target/aarch64-apple-darwin/release/bin ./targets/darwin-arm64 && \
     mv target/x86_64-unknown-linux-musl/release/bin ./targets/linux-x86_64 && \
     mv target/aarch64-unknown-linux-musl/release/bin ./targets/linux-arm64
 
 FROM scratch AS targets
 COPY --from=builder /usr/local/app/bin/targets /targets
-
-FROM scratch AS darwin-x86_64-scratch
-COPY --from=targets /targets/darwin-x86_64 /seccompiler
-CMD ["/seccompiler"]
-
-FROM scratch AS darwin-arm64-scratch
-COPY --from=targets /targets/darwin-arm64 /seccompiler
-CMD ["/seccompiler"]
 
 FROM scratch AS linux-x86_64-scratch
 COPY --from=targets /targets/linux-x86_64 /seccompiler
