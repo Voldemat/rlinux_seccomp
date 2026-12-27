@@ -71,7 +71,7 @@ runs:
     run: |
       docker manifest create vladimirdev635/seccompiler:${{ inputs.ref_name }} \
           vladimirdev635/seccompiler-linux-x86_64:${{ inputs.ref_name }} \
-          vladimirdev635/seccompiler-linux-arm64:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-linux-arm64:${{ inputs.ref_name }}
       docker manifest annotate vladimirdev635/seccompiler:${{ inputs.ref_name }} \
           vladimirdev635/seccompiler-linux-x86_64:${{ inputs.ref_name }} \
           --os linux --arch=amd64
