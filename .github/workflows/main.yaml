@@ -27,22 +27,6 @@ jobs:
           - '.github/actions/bin/action.yaml'
           - '.github/workflows/main.yaml'
 
-  bin:
-    needs: check-changes
-    runs-on: ubuntu-latest
-    if: ${{ needs.check-changes.outputs.bin == 'true' || github.ref_type == 'tag' }}
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v5
-    - name: Call action
-      uses: ./.github/actions/bin
-      with:
-        dockerhub_username: ${{ vars.DOCKERHUB_USERNAME }}
-        dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
-        ref_name: ${{ github.ref_name }}
-        ref_type: ${{ github.ref_type }}
-        commit_sha: ${{ github.sha }}
-
   lib:
     needs: check-changes
     runs-on: ubuntu-latest
@@ -58,6 +42,24 @@ jobs:
       with:
         ref_name: ${{ github.ref_name }}
         ref_type: ${{ github.ref_type }}
+
+  bin:
+    needs:
+    - check-changes
+    - lib
+    runs-on: ubuntu-latest
+    if: ${{ needs.check-changes.outputs.bin == 'true' || github.ref_type == 'tag' }}
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+    - name: Call action
+      uses: ./.github/actions/bin
+      with:
+        dockerhub_username: ${{ vars.DOCKERHUB_USERNAME }}
+        dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
+        ref_name: ${{ github.ref_name }}
+        ref_type: ${{ github.ref_type }}
+        commit_sha: ${{ github.sha }}
 
   publish-release:
     runs-on: ubuntu-latest
