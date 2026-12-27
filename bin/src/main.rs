@@ -1,5 +1,11 @@
+pub const CLI_VERSION: &str = match option_env!("CLI_VERSION") {
+    Some(v) => v,
+    None => "unspecified",
+};
+
+
 #[derive(clap::Parser, Debug)]
-#[command(version, about, long_about = None)]
+#[command(version = CLI_VERSION, about, long_about = None)]
 struct Args {
     #[arg(long)]
     pub config_path: std::path::PathBuf,
