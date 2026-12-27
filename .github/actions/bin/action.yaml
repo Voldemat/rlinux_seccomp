@@ -30,7 +30,7 @@ runs:
   - name: Build bin targets image
     uses: docker/build-push-action@v6
     with:
-      file: bin/Dockerfile
+      file: shared/dockerfiles/Dockerfile
       push: true
       target: targets
       tags: vladimirdev635/seccompiler-targets:${{ inputs.ref_name }}
@@ -43,7 +43,7 @@ runs:
   - name: Build bin linux x86_64 image
     uses: docker/build-push-action@v6
     with:
-      file: bin/Dockerfile
+      file: shared/dockerfiles/Dockerfile
       push: true
       target: target-linux-x86_64
       tags: vladimirdev635/seccompiler-linux-x86_64:${{ inputs.ref_name }}
@@ -56,7 +56,7 @@ runs:
   - name: Build bin linux arm64 image
     uses: docker/build-push-action@v6
     with:
-      file: bin/Dockerfile
+      file: shared/dockerfiles/Dockerfile
       push: true
       target: target-linux-arm64
       tags: vladimirdev635/seccompiler-linux-arm64:${{ inputs.ref_name }}
@@ -69,7 +69,7 @@ runs:
   - name: Build bin darwin x86_64 image
     uses: docker/build-push-action@v6
     with:
-      file: bin/Dockerfile
+      file: shared/dockerfiles/Dockerfile
       push: true
       target: target-darwin-x86_64
       tags: vladimirdev635/seccompiler-darwin-x86_64:${{ inputs.ref_name }}
@@ -82,7 +82,7 @@ runs:
   - name: Build bin darwin arm64 image
     uses: docker/build-push-action@v6
     with:
-      file: bin/Dockerfile
+      file: shared/dockerfiles/Dockerfile
       push: true
       target: target-darwin-arm64
       tags: vladimirdev635/seccompiler-darwin-arm64:${{ inputs.ref_name }}
