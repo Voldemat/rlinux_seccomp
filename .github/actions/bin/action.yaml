@@ -1,0 +1,115 @@
+name: "bin"
+description: ""
+inputs:
+  dockerhub_username:
+    description: ''
+    required: true
+  dockerhub_token:
+    description: ''
+    required: true
+  ref_name:
+    description: ''
+    required: true
+  ref_type:
+    description: ''
+    required: true
+  commit_sha:
+    description: ''
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+  - name: Login to Docker Hub
+    uses: docker/login-action@v3
+    with:
+      username: ${{ inputs.dockerhub_username }}
+      password: ${{ inputs.dockerhub_token }}
+  - name: Set up Docker Buildx
+    uses: docker/setup-buildx-action@v3
+  - name: Build bin targets image
+    uses: docker/build-push-action@v6
+    with:
+      file: bin/Dockerfile
+      push: true
+      target: targets
+      tags: vladimirdev635/seccompiler-targets:${{ inputs.ref_name }}
+      cache-from: type=registry,ref=vladimirdev635/seccompiler-targets:buildcache
+      cache-to: type=registry,ref=vladimirdev635/seccompiler-targets:buildcache,mode=max
+      provenance: false
+      sbom: false
+      build-args: |
+        CLI_VERSION=${{ case(inputs.ref_type == 'tag', inputs.ref_name, format('{0}-{1}', inputs.ref_name, inputs.commit_sha)) }}
+  - name: Build bin linux x86_64 image
+    uses: docker/build-push-action@v6
+    with:
+      file: bin/Dockerfile
+      push: true
+      target: target-linux-x86_64
+      tags: vladimirdev635/seccompiler-linux-x86_64:${{ inputs.ref_name }}
+      cache-from: type=registry,ref=vladimirdev635/seccompiler-linux-x86_64:buildcache
+      cache-to: type=registry,ref=vladimirdev635/seccompiler-linux-x86_64:buildcache,mode=max
+      provenance: false
+      sbom: false
+      build-args: |
+        CLI_VERSION=${{ case(inputs.ref_type == 'tag', inputs.ref_name, format('{0}-{1}', inputs.ref_name, inputs.commit_sha)) }}
+  - name: Build bin linux arm64 image
+    uses: docker/build-push-action@v6
+    with:
+      file: bin/Dockerfile
+      push: true
+      target: target-linux-arm64
+      tags: vladimirdev635/seccompiler-linux-arm64:${{ inputs.ref_name }}
+      cache-from: type=registry,ref=vladimirdev635/seccompiler-linux-arm64:buildcache
+      cache-to: type=registry,ref=vladimirdev635/seccompiler-linux-arm64:buildcache,mode=max
+      provenance: false
+      sbom: false
+      build-args: |
+        CLI_VERSION=${{ case(inputs.ref_type == 'tag', inputs.ref_name, format('{0}-{1}', inputs.ref_name, inputs.commit_sha)) }}
+  - name: Build bin darwin x86_64 image
+    uses: docker/build-push-action@v6
+    with:
+      file: bin/Dockerfile
+      push: true
+      target: target-darwin-x86_64
+      tags: vladimirdev635/seccompiler-darwin-x86_64:${{ inputs.ref_name }}
+      cache-from: type=registry,ref=vladimirdev635/seccompiler-darwin-x86_64:buildcache
+      cache-to: type=registry,ref=vladimirdev635/seccompiler-darwin-x86_64:buildcache,mode=max
+      provenance: false
+      sbom: false
+      build-args: |
+        CLI_VERSION=${{ case(inputs.ref_type == 'tag', inputs.ref_name, format('{0}-{1}', inputs.ref_name, inputs.commit_sha)) }}
+  - name: Build bin darwin arm64 image
+    uses: docker/build-push-action@v6
+    with:
+      file: bin/Dockerfile
+      push: true
+      target: target-darwin-arm64
+      tags: vladimirdev635/seccompiler-darwin-arm64:${{ inputs.ref_name }}
+      cache-from: type=registry,ref=vladimirdev635/seccompiler-darwin-arm64:buildcache
+      cache-to: type=registry,ref=vladimirdev635/seccompiler-darwin-arm64:buildcache,mode=max
+      provenance: false
+      sbom: false
+      build-args: |
+        CLI_VERSION=${{ case(inputs.ref_type == 'tag', inputs.ref_name, format('{0}-{1}', inputs.ref_name, inputs.commit_sha)) }}
+  - name: Push seccompiler
+    shell: sh
+    run: |
+      docker manifest create vladimirdev635/seccompiler:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-linux-x86_64:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-linux-arm64:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-darwin-x86_64:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-darwin-arm64:${{ inputs.ref_name }}
+      docker manifest annotate vladimirdev635/seccompiler:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-linux-x86_64:${{ inputs.ref_name }} \
+          --os linux --arch=amd64
+      docker manifest annotate vladimirdev635/seccompiler:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-linux-arm64:${{ inputs.ref_name }} \
+          --os linux --arch=arm64
+      docker manifest annotate vladimirdev635/seccompiler:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-darwin-x86_64:${{ inputs.ref_name }} \
+          --os darwin --arch=amd64
+      docker manifest annotate vladimirdev635/seccompiler:${{ inputs.ref_name }} \
+          vladimirdev635/seccompiler-darwin-arm64:${{ inputs.ref_name }} \
+          --os darwin --arch=arm64
+      docker manifest push vladimirdev635/seccompiler:${{ inputs.ref_name }}
