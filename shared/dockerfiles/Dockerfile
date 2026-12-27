@@ -38,10 +38,10 @@ RUN cargo build --release \
 FROM scratch AS targets
 COPY --from=builder /usr/local/app/bin/targets /targets
 
-FROM scratch AS linux-x86_64-scratch
+FROM --platform=linux/amd64 scratch AS linux-x86_64-scratch
 COPY --from=targets /targets/linux-x86_64 /seccompiler
 CMD ["/seccompiler"]
 
-FROM scratch AS linux-arm64-scratch
+FROM --platform=linux/arm64 scratch AS linux-arm64-scratch
 COPY --from=targets /targets/linux-arm64 /seccompiler
 CMD ["/seccompiler"]
