@@ -2,6 +2,9 @@
 name = "rlinux_seccomp"
 version = "0.0.1"
 edition = "2024"
+license = "MIT"
+description = "Library for seccomp"
+repository = "https://github.com/Voldemat/rlinux_seccomp"
 
 [dependencies]
 seccompiler = { version = "0.5.0", default-features = false, features = [] }
